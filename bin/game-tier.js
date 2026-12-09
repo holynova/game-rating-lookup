@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { readFile } from "node:fs/promises";
+import { realpathSync } from "node:fs";
 import { basename } from "node:path";
 import { pathToFileURL } from "node:url";
 import { getRatings } from "../src/core/ratings.js";
@@ -301,7 +302,17 @@ export async function main() {
   }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
+// npm 全局安装时 bin 是软链接，argv[1] 是链接路径而 import.meta.url 是
+// 真实路径，直接比较会失效导致 CLI 静默无输出，必须先 realpath。
+function isMainModule() {
+  try {
+    return import.meta.url === pathToFileURL(realpathSync(process.argv[1] || "")).href;
+  } catch {
+    return false;
+  }
+}
+
+if (isMainModule()) {
   main().catch((error) => {
     const bin = basename(process.argv[1] || "game-tier");
     console.error(`${bin}: ${error.message}`);
