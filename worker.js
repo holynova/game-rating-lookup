@@ -34,7 +34,7 @@ function methodNotAllowed() {
 }
 
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
     if (request.method === "OPTIONS") {
       return new Response(null, {
         status: 204,
@@ -61,7 +61,7 @@ export default {
     }
 
     try {
-      return sendJson(200, await getRatings(query));
+      return sendJson(200, await getRatings(query, { heyboxCookie: env?.HEYBOX_COOKIE || null }));
     } catch (error) {
       return sendJson(500, { error: error.message || "查询失败。" });
     }
